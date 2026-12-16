@@ -27,7 +27,7 @@
   nav button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; font: inherit; color: var(--muted); cursor: pointer; }
   nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
   .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 16px; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
   .stat { background: var(--accent-soft); border-radius: 8px; padding: 12px 14px; }
   .stat b { display: block; font-size: 22px; font-weight: 600; }
@@ -50,6 +50,8 @@
   footer { color: var(--muted); font-size: 13px; padding: 28px 20px 40px; }
   a { color: var(--accent); }
   [hidden] { display: none !important; }
+  .grid > * { min-width: 0; }
+  @media (max-width: 480px) { header, main, footer { padding-left: 14px; padding-right: 14px; } .panel { padding: 14px 12px; } .chart-wrap { height: 320px; } }
 </style>
 </head>
 <body>
@@ -175,9 +177,15 @@ function chartConfig(kind, cols, rows) {
       backgroundColor: kind === "line" ? PALETTE[0] : rows.map(colour), borderColor: PALETTE[0], pointRadius: 0, tension: 0.25 }] };
   }
   const grouped = data.datasets.length > 1;
+  // Bars coloured by a second label column get a legend for those colours.
+  const colourGroups = !grouped && kind !== "line" && labels.length >= 2 ? [...new Set(rows.map((r) => r[labels[1]]))] : [];
+  const legendLabels = colourGroups.length
+    ? { color: ink, generateLabels: () => colourGroups.map((g, i) => ({ text: String(g), fillStyle: PALETTE[i % PALETTE.length], strokeStyle: PALETTE[i % PALETTE.length], fontColor: ink, hidden: false, datasetIndex: 0 })) }
+    : { color: ink };
+  const manyBars = kind !== "line" && data.labels.length > 6 && data.labels.length <= 30;
   return { type: kind === "line" ? "line" : "bar", data, options: { responsive: true, maintainAspectRatio: false, animation: false,
-    plugins: { legend: { display: grouped, labels: { color: ink } }, tooltip: { mode: "index", intersect: false } },
-    scales: { x: { ticks: { color: ink, maxRotation: 0, autoSkip: true }, grid: { display: false } },
+    plugins: { legend: { display: grouped || colourGroups.length > 0, labels: legendLabels, onClick: colourGroups.length ? () => {} : undefined }, tooltip: { mode: "index", intersect: false } },
+    scales: { x: { ticks: { color: ink, maxRotation: manyBars ? 60 : 0, autoSkip: !manyBars, autoSkipPadding: 12 }, grid: { display: false } },
               y: { beginAtZero: true, ticks: { color: ink }, grid: { color: grid }, title: { display: true, text: y.replaceAll("_", " "), color: ink } } } } };
 }
 

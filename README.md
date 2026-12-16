@@ -1,6 +1,6 @@
 # Comment Explorer
 
-Query about 100,000 online comments on brand videos with SQL, in your browser. The database ([DuckDB-WASM](https://duckdb.org/docs/api/wasm/overview)) runs on the page itself, so there's nothing to install and no server.
+Query about 100,000 online comments on brand videos with SQL, in your browser. The database ([DuckDB-WASM](https://duckdb.org/docs/stable/clients/wasm/overview)) runs on the page itself, so there's nothing to install and no server.
 
 **Live page:** https://samuelwbertram.github.io/comment-explorer/
 
@@ -16,7 +16,7 @@ Query about 100,000 online comments on brand videos with SQL, in your browser. T
 
 ## The question the data is built around
 
-When someone replies to a comment calling it AI-written (an "AI call-out"), which comments draw those replies? The generator builds in four patterns, so the starter queries have something real to find:
+When someone replies to a comment calling it AI-written (an "AI call-out"), which comments draw those replies? The generator builds in four patterns, so the starter queries have something to find:
 
 | Pattern built into the data | Starter query that finds it |
 | --- | --- |
