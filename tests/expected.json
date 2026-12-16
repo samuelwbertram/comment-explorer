@@ -1,0 +1,63 @@
+{
+  "callout_by_sentiment": {
+    "rows": 3,
+    "first_row": [
+      "Negative",
+      "31332",
+      "14.14"
+    ]
+  },
+  "callout_trend": {
+    "rows": 47,
+    "first_row": [
+      "2023-01",
+      "2390",
+      "3.51"
+    ]
+  },
+  "callout_by_brand": {
+    "rows": 12,
+    "first_row": [
+      "Arcfall Games",
+      "Gaming",
+      "9542",
+      "15.04"
+    ]
+  },
+  "category_by_channel": {
+    "rows": 18,
+    "first_row": [
+      "Auto",
+      "Brand-owned",
+      "8.84"
+    ]
+  },
+  "likes_called_out": {
+    "rows": 2,
+    "first_row": [
+      "Called out",
+      "8339",
+      "8.53",
+      "4.0"
+    ]
+  },
+  "time_to_callout": {
+    "rows": 4,
+    "first_row": [
+      "2023",
+      "1175",
+      "3.8"
+    ]
+  },
+  "top_called_out": {
+    "rows": 10,
+    "first_row": [
+      "17251",
+      "Threadline",
+      "Negative",
+      "293",
+      "Worst update Threadline has done, rolling back",
+      "Ignore the comment above, it's clearly AI"
+    ]
+  }
+}
