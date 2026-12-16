@@ -4,6 +4,7 @@ and every starter query runs and returns the expected numbers.
 Run:  pytest -q
 """
 
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -31,11 +32,15 @@ def con():
 
 
 def test_generator_is_reproducible(tmp_path):
-    """Running the generator again gives byte-identical files to the ones committed."""
+    """Running the generator again gives the same data as the committed files.
+
+    Compares the decompressed CSV, since gzip output can differ slightly
+    between zlib versions even when the data is identical.
+    """
     gen.write(gen.build(), tmp_path)
     for name in ("brands", "videos", "comments"):
-        new = (tmp_path / f"{name}.csv.gz").read_bytes()
-        old = (DATA / f"{name}.csv.gz").read_bytes()
+        new = gzip.decompress((tmp_path / f"{name}.csv.gz").read_bytes())
+        old = gzip.decompress((DATA / f"{name}.csv.gz").read_bytes())
         assert hashlib.sha256(new).hexdigest() == hashlib.sha256(old).hexdigest(), name
 
 
