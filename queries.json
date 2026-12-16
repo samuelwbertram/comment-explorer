@@ -1,0 +1,51 @@
+[
+  {
+    "id": "callout_by_sentiment",
+    "title": "Which comments draw AI call-outs?",
+    "note": "Share of top-level comments that get at least one reply calling them AI-written, by the comment's sentiment.",
+    "chart": "bar",
+    "sql": "SELECT c.sentiment_label AS sentiment,\n       COUNT(*) AS comments,\n       ROUND(100.0 * AVG(CASE WHEN r.parent_comment_id IS NOT NULL THEN 1 ELSE 0 END), 2) AS pct_called_out\nFROM comments c\nLEFT JOIN (SELECT DISTINCT parent_comment_id FROM comments WHERE is_ai_callout) r\n  ON r.parent_comment_id = c.comment_id\nWHERE c.parent_comment_id IS NULL\nGROUP BY 1\nORDER BY pct_called_out DESC;"
+  },
+  {
+    "id": "callout_trend",
+    "title": "Call-outs over time",
+    "note": "Monthly share of all comments that are AI call-outs.",
+    "chart": "line",
+    "sql": "SELECT strftime(date_trunc('month', posted_at), '%Y-%m') AS month,\n       COUNT(*) AS comments,\n       ROUND(100.0 * AVG(is_ai_callout::INT), 2) AS pct_callouts\nFROM comments\nGROUP BY 1\nORDER BY 1;"
+  },
+  {
+    "id": "callout_by_brand",
+    "title": "Call-out rate by brand",
+    "note": "Share of top-level comments called out as AI-written, per brand. Bars are coloured by product category.",
+    "chart": "bar",
+    "sql": "SELECT b.brand, b.category,\n       COUNT(*) AS comments,\n       ROUND(100.0 * AVG(CASE WHEN r.parent_comment_id IS NOT NULL THEN 1 ELSE 0 END), 2) AS pct_called_out\nFROM comments c\nJOIN videos v USING (video_id)\nJOIN brands b USING (brand_id)\nLEFT JOIN (SELECT DISTINCT parent_comment_id FROM comments WHERE is_ai_callout) r\n  ON r.parent_comment_id = c.comment_id\nWHERE c.parent_comment_id IS NULL\nGROUP BY 1, 2\nORDER BY pct_called_out DESC;"
+  },
+  {
+    "id": "category_by_channel",
+    "title": "Category × channel type",
+    "note": "Call-out rate for each product category, split by who posted the video.",
+    "chart": "bar",
+    "sql": "SELECT b.category, v.channel_type,\n       ROUND(100.0 * AVG(CASE WHEN r.parent_comment_id IS NOT NULL THEN 1 ELSE 0 END), 2) AS pct_called_out\nFROM comments c\nJOIN videos v USING (video_id)\nJOIN brands b USING (brand_id)\nLEFT JOIN (SELECT DISTINCT parent_comment_id FROM comments WHERE is_ai_callout) r\n  ON r.parent_comment_id = c.comment_id\nWHERE c.parent_comment_id IS NULL\nGROUP BY 1, 2\nORDER BY 1, 2;"
+  },
+  {
+    "id": "likes_called_out",
+    "title": "Are called-out comments more visible?",
+    "note": "Average likes on top-level comments that were and weren't called out.",
+    "chart": "bar",
+    "sql": "SELECT CASE WHEN r.parent_comment_id IS NOT NULL THEN 'Called out' ELSE 'Not called out' END AS status,\n       COUNT(*) AS comments,\n       ROUND(AVG(c.likes), 2) AS avg_likes,\n       MEDIAN(c.likes) AS median_likes\nFROM comments c\nLEFT JOIN (SELECT DISTINCT parent_comment_id FROM comments WHERE is_ai_callout) r\n  ON r.parent_comment_id = c.comment_id\nWHERE c.parent_comment_id IS NULL\nGROUP BY 1\nORDER BY 1;"
+  },
+  {
+    "id": "time_to_callout",
+    "title": "How fast do call-outs arrive?",
+    "note": "Hours between a comment and the reply calling it AI-written, by year.",
+    "chart": "bar",
+    "sql": "SELECT year(p.posted_at) AS year,\n       COUNT(*) AS callouts,\n       ROUND(MEDIAN(date_diff('minute', p.posted_at, c.posted_at)) / 60.0, 1) AS median_hours\nFROM comments c\nJOIN comments p ON p.comment_id = c.parent_comment_id\nWHERE c.is_ai_callout\nGROUP BY 1\nORDER BY 1;"
+  },
+  {
+    "id": "top_called_out",
+    "title": "Most-liked comments that were called out",
+    "note": "The ten most-liked top-level comments that drew an AI call-out, with the call-out text.",
+    "chart": "none",
+    "sql": "SELECT p.comment_id, b.brand, p.sentiment_label, p.likes, p.text AS comment, c.text AS callout\nFROM comments c\nJOIN comments p ON p.comment_id = c.parent_comment_id\nJOIN videos v ON v.video_id = p.video_id\nJOIN brands b USING (brand_id)\nWHERE c.is_ai_callout\nORDER BY p.likes DESC, p.comment_id\nLIMIT 10;"
+  }
+]
